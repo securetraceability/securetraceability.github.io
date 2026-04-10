@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Traceability</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'PingFang SC', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    },
+                    colors: {
+                        accent: '#3B82F6',
+                        'consensus-blue': '#2563EB',
+                        'trace-green': '#0EA5E9',
+                        'audit-gold': '#F59E0B',
+                        'privacy-purple': '#8B5CF6'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .glass-header {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .monitor-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #0EA5E9;
+            box-shadow: 0 0 8px #0EA5E9;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .tab-link {
+            position: relative;
+            transition: all 0.3s ease;
+            min-height: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .tab-link.active {
+            color: #0EA5E9;
+        }
+
+        .tab-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -24px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #0EA5E9;
+        }
+
+        /* 固定高度约束，确保中英文切换时布局一致 */
+        .section-title {
+            min-h: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .section-subtitle {
+            min-h: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-title {
+            min-h: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-desc {
+            min-h: 100px;
+        }
+
+        .effect-title {
+            min-h: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .content-fade {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .content-fade-out {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        .content-fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .traceability-carousel-slide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 72%;
+            height: 88%;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.9);
+            transition: transform 0.45s ease, opacity 0.45s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .traceability-carousel-slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+            z-index: 3;
+        }
+
+        .traceability-carousel-slide.prev {
+            opacity: 0.7;
+            pointer-events: auto;
+            transform: translate(-118%, -50%) scale(0.82);
+            z-index: 2;
+        }
+
+        .traceability-carousel-slide.next {
+            opacity: 0.7;
+            pointer-events: auto;
+            transform: translate(18%, -50%) scale(0.82);
+            z-index: 2;
+        }
+
+        .traceability-carousel-card {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 1rem;
+            border: 1px solid #cbd5e1;
+            background: #e2e8f0;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .traceability-carousel-img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+
+        .traceability-carousel-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background: #cbd5e1;
+            transition: all 0.25s ease;
+        }
+
+        .traceability-carousel-dot.active {
+            width: 22px;
+            background: #0EA5E9;
+        }
+    </style>
+</head>
+
+<body class="bg-[#FDFDFD] text-slate-900">
+
+    <header class="glass-header fixed top-0 w-full z-50">
+        <div class="max-w-[1440px] mx-auto px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-12">
+                <a href="index.html" class="flex items-center gap-2 font-black text-xl tracking-tighter">
+                    <span class="text-blue-600">Secure Traceability</span>
+                </a>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <button id="lang-toggle" onclick="toggleLanguage()"
+                    class="px-3 py-2 text-xs font-bold text-slate-700 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition border border-slate-200">
+                    EN | 中文
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-32 pb-20 px-8">
+        <div class="max-w-7xl mx-auto">
+            <!-- Superiority Section -->
+            <section class="mb-20">
+                <div class="text-center mb-12">
+                    <span class="text-sm font-black tracking-widest text-sky-600 uppercase">Core Infrastructure</span>
+                    <h1 class="section-title text-5xl md:text-6xl font-black text-slate-900 leading-tight mt-4"
+                        data-key="traceability_superiority_title">Secure Traceability:
+                        Graph Neural Network Fog Penetration</h1>
+                    <p class="section-subtitle text-xl text-slate-500 font-medium mt-6 max-w-3xl mx-auto"
+                        data-key="traceability_superiority_subtitle">Transform "passive observation"
+                        to "active judgment", identifying anomalous chains after mixing</p>
+                </div>
+
+                <!-- Traceability Carousel Section -->
+                <div class="mb-20">
+                    <h2 class="text-4xl font-bold text-center text-slate-900 mb-12"
+                        data-key="traceability_carousel_title">Traceability Highlights</h2>
+                    <div class="max-w-5xl mx-auto">
+                        <div id="traceability-carousel"
+                            class="relative aspect-video rounded-2xl border border-slate-300 bg-slate-100 overflow-hidden">
+                            <div class="traceability-carousel-slide active">
+                                <div class="traceability-carousel-card">
+                                    <img class="traceability-carousel-img" alt="carousel-image-1"
+                                        src="/assets/images/traceability-diagram.svg"
+                                        data-src-key="traceability_carousel_image_1_path">
+                                    <div
+                                        class="absolute bottom-0 left-0 right-0 px-6 py-4 bg-gradient-to-t from-black/60 via-black/20 to-transparent">
+                                        <h3 class="text-white text-lg md:text-xl font-semibold"
+                                            data-key="traceability_carousel_image_1_title">Transaction-Traffic Correlation
+                                            View</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="traceability-carousel-slide">
+                                <div class="traceability-carousel-card">
+                                    <img class="traceability-carousel-img" alt="carousel-image-2"
+                                        src="/assets/images/consensus-architecture.svg"
+                                        data-src-key="traceability_carousel_image_2_path">
+                                    <div
+                                        class="absolute bottom-0 left-0 right-0 px-6 py-4 bg-gradient-to-t from-black/60 via-black/20 to-transparent">
+                                        <h3 class="text-white text-lg md:text-xl font-semibold"
+                                            data-key="traceability_carousel_image_2_title">Risk Entity Clustering View</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="traceability-carousel-slide">
+                                <div class="traceability-carousel-card">
+                                    <img class="traceability-carousel-img" alt="carousel-image-3"
+                                        src="/assets/images/audit-diagram.svg"
+                                        data-src-key="traceability_carousel_image_3_path">
+                                    <div
+                                        class="absolute bottom-0 left-0 right-0 px-6 py-4 bg-gradient-to-t from-black/60 via-black/20 to-transparent">
+                                        <h3 class="text-white text-lg md:text-xl font-semibold"
+                                            data-key="traceability_carousel_image_3_title">Cross-Region Detection View</h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="traceability-carousel-prev"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-slate-700 border border-slate-200 flex items-center justify-center"
+                                aria-label="Previous slide">‹</button>
+                            <button id="traceability-carousel-next"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-slate-700 border border-slate-200 flex items-center justify-center"
+                                aria-label="Next slide">›</button>
+                        </div>
+
+                        <div id="traceability-carousel-dots" class="mt-5 flex items-center justify-center gap-2">
+                            <button class="traceability-carousel-dot active" data-slide-index="0"
+                                aria-label="Slide 1"></button>
+                            <button class="traceability-carousel-dot" data-slide-index="1" aria-label="Slide 2"></button>
+                            <button class="traceability-carousel-dot" data-slide-index="2" aria-label="Slide 3"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-gradient-to-br from-sky-50 to-cyan-100 p-8 rounded-3xl border border-sky-200">
+                        <i data-lucide="share-2" class="w-8 h-8 text-sky-600 mb-4"></i>
+                        <h3 class="card-title text-2xl font-bold text-slate-900 mb-4"
+                            data-key="traceability_superiority_1">GNN
+                            Topology Analysis</h3>
+                        <p class="card-desc text-slate-600" data-key="traceability_superiority_1_desc">Graph neural
+                            networks
+                            perform deep clustering on transaction
+                            topologies, revealing hidden patterns in complex networks.</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-sky-50 to-cyan-100 p-8 rounded-3xl border border-sky-200">
+                        <i data-lucide="fingerprint" class="w-8 h-8 text-sky-600 mb-4"></i>
+                        <h3 class="card-title text-2xl font-bold text-slate-900 mb-4"
+                            data-key="traceability_superiority_2">
+                            On-Chain Fingerprint Recognition</h3>
+                        <p class="card-desc text-slate-600" data-key="traceability_superiority_2_desc">Probabilistic
+                            traffic
+                            feature matching identifies suspicious
+                            transactions through behavioral pattern analysis.</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-sky-50 to-cyan-100 p-8 rounded-3xl border border-sky-200">
+                        <i data-lucide="activity" class="w-8 h-8 text-sky-600 mb-4"></i>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-4" data-key="traceability_superiority_3">
+                            Real-Time Intelligence Stream</h3>
+                        <p class="text-slate-600" data-key="traceability_superiority_3_desc">Second-level evidence
+                            solidification and storage, providing instant
+                            alerts for high-risk transaction chains.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Effects Section -->
+            <section class="mb-20">
+                <h2 class="text-4xl font-bold text-center text-slate-900 mb-12" data-key="traceability_effects_title">
+                    Achievable Effects</h2>
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-3xl font-bold text-slate-900 mb-6" data-key="traceability_effects_subtitle">
+                            84% Detection Rate</h3>
+                        <p class="text-lg text-slate-600 mb-6" data-key="traceability_effects_desc">Unlike traditional
+                            regex matching, BN Nexus penetrates
+                            complex mixing protocols through transaction graph topology to automatically mark high-risk
+                            money laundering paths.</p>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-3">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-sky-500 mt-0.5"></i>
+                                <span class="text-slate-700" data-key="traceability_effect_1">Detect sophisticated money
+                                    laundering schemes</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-sky-500 mt-0.5"></i>
+                                <span class="text-slate-700" data-key="traceability_effect_2">Real-time anomaly
+                                    detection and alerting</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <i data-lucide="check-circle" class="w-5 h-5 text-sky-500 mt-0.5"></i>
+                                <span class="text-slate-700" data-key="traceability_effect_3">Automated risk scoring and
+                                    prioritization</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="grid gap-4">
+                        <div class="bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-100 p-6 rounded-2xl text-center">
+                            <div class="text-5xl font-mono font-bold text-sky-600 mb-2"
+                                data-key="traceability_kpi_1_value">84%</div>
+                            <div class="text-sm text-slate-500 uppercase tracking-wide"
+                                data-key="traceability_kpi_1_label">Detection Accuracy Rate</div>
+                        </div>
+                        <div class="bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-100 p-6 rounded-2xl text-center">
+                            <div class="text-5xl font-mono font-bold text-sky-600 mb-2"
+                                data-key="traceability_kpi_2_value">75%</div>
+                            <div class="text-sm text-slate-500 uppercase tracking-wide"
+                                data-key="traceability_kpi_2_label">Cross-Regional Recall Rate</div>
+                        </div>
+                        <div class="bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-100 p-6 rounded-2xl text-center">
+                            <div class="text-5xl font-mono font-bold text-sky-600 mb-2"
+                                data-key="traceability_kpi_3_value">&lt; 1s</div>
+                            <div class="text-sm text-slate-500 uppercase tracking-wide"
+                                data-key="traceability_kpi_3_label">Anomaly Alert Delay</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Technical Solution Section -->
+            <section>
+                <h2 class="text-4xl font-bold text-center text-slate-900 mb-12" data-key="technical_solution">Technical
+                    Solution</h2>
+                <div class="grid lg:grid-cols-2 gap-12 items-start">
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-6" data-key="traceability_tech_title">Graph
+                            Neural Network Architecture</h3>
+                        <p class="text-slate-600 mb-6" data-key="traceability_tech_desc">The traceability system employs
+                            advanced Graph Neural Networks
+                            (GNN) for deep topological analysis of transaction graphs. Unlike traditional pattern
+                            matching, GNNs learn complex relationships and patterns in network structures, enabling
+                            detection of sophisticated obfuscation techniques.</p>
+
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-4">
+                                <i data-lucide="network" class="w-10 h-10 text-sky-500 mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-semibold text-slate-900" data-key="traceability_tech_1">Deep Graph
+                                        Clustering</h4>
+                                    <p class="text-slate-600 text-sm" data-key="traceability_tech_1_desc">GNN-based
+                                        clustering algorithms identify anomalous
+                                        subgraphs and transaction patterns.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <i data-lucide="fingerprint" class="w-10 h-10 text-sky-500 mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-semibold text-slate-900" data-key="traceability_tech_2">Behavioral
+                                        Fingerprinting</h4>
+                                    <p class="text-slate-600 text-sm" data-key="traceability_tech_2_desc">Machine
+                                        learning models create probabilistic
+                                        fingerprints of transaction behaviors.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <i data-lucide="link-2" class="w-10 h-10 text-sky-500 mt-1 flex-shrink-0"></i>
+                                <div>
+                                    <h4 class="font-semibold text-slate-900" data-key="traceability_tech_3">Real-Time
+                                        Processing</h4>
+                                    <p class="text-slate-600 text-sm" data-key="traceability_tech_3_desc">Streaming
+                                        analytics provide sub-second detection
+                                        and evidence preservation.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-8 rounded-2xl">
+                        <h4 class="text-xl font-bold text-slate-900 mb-6" data-key="traceability_diagram_title">GNN
+                            Analysis Pipeline Diagram</h4>
+                        <div
+                            class="aspect-video bg-white rounded-xl border border-slate-200 flex items-center justify-center overflow-hidden svg-container max-w-full">
+                            <object data-src-key="traceability_diagram_path" type="image/svg+xml"
+                                preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%; border: none;">
+                                <div class="flex flex-col items-center justify-center w-full h-full text-slate-400 p-4">
+                                    <p class="text-sm" data-key="diagram_not_available">Diagram not available</p>
+                                </div>
+                            </object>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // 翻译管理系统
+        let currentLanguage = localStorage.getItem('language') || 'en';
+        let translations = {};
+        let flattenedTranslations = {};
+
+        function flattenTranslationMap(input, output = {}) {
+            if (!input || typeof input !== "object") return output;
+            Object.keys(input).forEach((key) => {
+                const value = input[key];
+                if (value && typeof value === "object" && !Array.isArray(value)) {
+                    flattenTranslationMap(value, output);
+                } else {
+                    output[key] = value;
+                }
+            });
+            return output;
+        }
+
+        function getCurrentLanguageMap() {
+            if (!translations || !translations[currentLanguage]) return {};
+            if (!flattenedTranslations[currentLanguage]) {
+                flattenedTranslations[currentLanguage] = flattenTranslationMap(translations[currentLanguage], {});
+            }
+            return flattenedTranslations[currentLanguage];
+        }
+        let traceabilityCarouselInitialized = false;
+        let traceabilityCarouselIndex = 0;
+        let traceabilityCarouselTimer = null;
+
+        function showTraceabilitySlide(index) {
+            const slides = document.querySelectorAll('#traceability-carousel .traceability-carousel-slide');
+            const dots = document.querySelectorAll('#traceability-carousel-dots .traceability-carousel-dot');
+            if (!slides.length) return;
+
+            traceabilityCarouselIndex = (index + slides.length) % slides.length;
+            const prevIndex = (traceabilityCarouselIndex - 1 + slides.length) % slides.length;
+            const nextIndex = (traceabilityCarouselIndex + 1) % slides.length;
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('active', 'prev', 'next');
+                if (idx === traceabilityCarouselIndex) slide.classList.add('active');
+                else if (idx === prevIndex) slide.classList.add('prev');
+                else if (idx === nextIndex) slide.classList.add('next');
+            });
+            dots.forEach((dot, idx) => dot.classList.toggle('active', idx === traceabilityCarouselIndex));
+        }
+
+        function startTraceabilityCarouselAutoplay() {
+            if (traceabilityCarouselTimer) clearInterval(traceabilityCarouselTimer);
+            traceabilityCarouselTimer = setInterval(() => {
+                showTraceabilitySlide(traceabilityCarouselIndex + 1);
+            }, 4500);
+        }
+
+        function initTraceabilityCarousel() {
+            if (traceabilityCarouselInitialized) return;
+
+            const slides = document.querySelectorAll('#traceability-carousel .traceability-carousel-slide');
+            if (!slides.length) return;
+
+            const prevBtn = document.getElementById('traceability-carousel-prev');
+            const nextBtn = document.getElementById('traceability-carousel-next');
+            const dots = document.querySelectorAll('#traceability-carousel-dots .traceability-carousel-dot');
+            const carousel = document.getElementById('traceability-carousel');
+
+            prevBtn?.addEventListener('click', () => {
+                showTraceabilitySlide(traceabilityCarouselIndex - 1);
+                startTraceabilityCarouselAutoplay();
+            });
+            nextBtn?.addEventListener('click', () => {
+                showTraceabilitySlide(traceabilityCarouselIndex + 1);
+                startTraceabilityCarouselAutoplay();
+            });
+
+            dots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    const target = Number(dot.getAttribute('data-slide-index') || 0);
+                    showTraceabilitySlide(target);
+                    startTraceabilityCarouselAutoplay();
+                });
+            });
+
+            slides.forEach((slide, idx) => {
+                slide.addEventListener('click', () => {
+                    if (idx === traceabilityCarouselIndex) return;
+                    showTraceabilitySlide(idx);
+                    startTraceabilityCarouselAutoplay();
+                });
+            });
+
+            carousel?.addEventListener('mouseenter', () => {
+                if (traceabilityCarouselTimer) clearInterval(traceabilityCarouselTimer);
+            });
+            carousel?.addEventListener('mouseleave', () => {
+                startTraceabilityCarouselAutoplay();
+            });
+
+            showTraceabilitySlide(0);
+            startTraceabilityCarouselAutoplay();
+            traceabilityCarouselInitialized = true;
+        }
+
+        // 加载翻译文件
+        async function loadTranslations() {
+            const sources = ['/translations.json', 'translations.json'];
+            let success = false;
+            for (const src of sources) {
+                try {
+                    const response = await fetch(src);
+                    if (!response.ok) {
+                        console.warn(`Translation fetch ${src} failed with HTTP ${response.status}`);
+                        continue;
+                    }
+                    translations = await response.json();
+                    flattenedTranslations = {};
+                    console.log(`Translations loaded successfully from ${src}`);
+                    success = true;
+                    break;
+                } catch (error) {
+                    console.warn(`Translation fetch ${src} error:`, error);
+                }
+            }
+
+            if (!success) {
+                console.error('Failed to load translations from all known paths.');
+                return;
+            }
+            updateLanguage();
+        }
+
+        // 切换语言
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'en' ? 'zh' : 'en';
+            localStorage.setItem('language', currentLanguage);
+            updateLanguage(false);
+        }
+
+        // 更新页面语言
+        function updateLanguage(isFirstLoad = true) {
+            document.documentElement.lang = currentLanguage;
+            const langMap = getCurrentLanguageMap();
+            document.querySelectorAll('[data-key]').forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (langMap[key]) {
+                    // 只在非首次加载时添加淡出效果
+                    if (!isFirstLoad) {
+                        element.classList.add('content-fade-out');
+                    }
+
+                    const updateContent = () => {
+                        if (element.tagName === 'TITLE') {
+                            element.textContent = langMap[key];
+                        } else if (element.children.length === 0) {
+                            element.textContent = langMap[key];
+                        } else {
+                            const firstChild = element.firstChild;
+                            if (firstChild && firstChild.nodeType === 3) {
+                                firstChild.textContent = langMap[key];
+                            }
+                        }
+
+                        // 只在非首次加载时添加淡入效果
+                        if (!isFirstLoad) {
+                            element.classList.remove('content-fade-out');
+                            element.classList.add('content-fade-in');
+
+                            setTimeout(() => {
+                                element.classList.remove('content-fade-in');
+                            }, 400);
+                        }
+                    };
+
+                    if (isFirstLoad) {
+                        updateContent();
+                    } else {
+                        setTimeout(updateContent, 200);
+                    }
+                }
+            });
+
+            // 视频、图片、PDF、SVG 等多格式路径支持
+            document.querySelectorAll('[data-src-key]').forEach(element => {
+                const srcKey = element.getAttribute('data-src-key');
+                const srcValue = langMap[srcKey];
+                if (!srcValue) return;
+
+                if (element.tagName === 'VIDEO' || element.tagName === 'AUDIO') {
+                    const sourceEl = element.querySelector('source');
+                    if (sourceEl) {
+                        sourceEl.src = srcValue;
+                    }
+                    element.src = srcValue;
+                    element.load();
+                } else if (element.tagName === 'IMG') {
+                    element.src = srcValue;
+                } else if (element.tagName === 'OBJECT') {
+                    element.data = srcValue;
+                } else {
+                    element.setAttribute('src', srcValue);
+                }
+            });
+
+            const langBtn = document.getElementById('lang-toggle');
+            if (langBtn) {
+                if (currentLanguage === 'zh') {
+                    langBtn.textContent = 'English | 中文';
+                } else {
+                    langBtn.textContent = 'EN | 中文';
+                }
+            }
+
+            lucide.createIcons();
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initTraceabilityCarousel();
+            lucide.createIcons();
+            loadTranslations();
+        });
+
+        // 备用初始化（以防 DOM 已加载）
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                initTraceabilityCarousel();
+                lucide.createIcons();
+                loadTranslations();
+            });
+        } else {
+            initTraceabilityCarousel();
+            lucide.createIcons();
+            loadTranslations();
+        }
+    </script>
+</body>
+
+</html>
