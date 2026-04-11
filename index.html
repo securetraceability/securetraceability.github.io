@@ -203,6 +203,25 @@
             width: 22px;
             background: #0EA5E9;
         }
+
+        .visitor-map-inline {
+            max-width: 460px;
+            margin: 0 auto;
+            opacity: 0.72;
+        }
+
+        .visitor-map-inline #mapmyvisitors {
+            display: block;
+            margin: 0 auto;
+            min-height: 110px;
+        }
+
+        .visitor-map-inline #mapmyvisitors iframe,
+        .visitor-map-inline #mapmyvisitors canvas,
+        .visitor-map-inline #mapmyvisitors svg {
+            max-width: 100% !important;
+            height: auto !important;
+        }
     </style>
 </head>
 
@@ -254,7 +273,8 @@
                                     <div
                                         class="absolute bottom-0 left-0 right-0 px-6 py-4 bg-gradient-to-t from-black/60 via-black/20 to-transparent">
                                         <h3 class="text-white text-lg md:text-xl font-semibold"
-                                            data-key="traceability_carousel_image_1_title">Transaction-Traffic Correlation
+                                            data-key="traceability_carousel_image_1_title">Transaction-Traffic
+                                            Correlation
                                             View</h3>
                                     </div>
                                 </div>
@@ -267,7 +287,8 @@
                                     <div
                                         class="absolute bottom-0 left-0 right-0 px-6 py-4 bg-gradient-to-t from-black/60 via-black/20 to-transparent">
                                         <h3 class="text-white text-lg md:text-xl font-semibold"
-                                            data-key="traceability_carousel_image_2_title">Risk Entity Clustering View</h3>
+                                            data-key="traceability_carousel_image_2_title">Risk Entity Clustering View
+                                        </h3>
                                     </div>
                                 </div>
                             </div>
@@ -279,7 +300,8 @@
                                     <div
                                         class="absolute bottom-0 left-0 right-0 px-6 py-4 bg-gradient-to-t from-black/60 via-black/20 to-transparent">
                                         <h3 class="text-white text-lg md:text-xl font-semibold"
-                                            data-key="traceability_carousel_image_3_title">Cross-Region Detection View</h3>
+                                            data-key="traceability_carousel_image_3_title">Cross-Region Detection View
+                                        </h3>
                                     </div>
                                 </div>
                             </div>
@@ -295,8 +317,10 @@
                         <div id="traceability-carousel-dots" class="mt-5 flex items-center justify-center gap-2">
                             <button class="traceability-carousel-dot active" data-slide-index="0"
                                 aria-label="Slide 1"></button>
-                            <button class="traceability-carousel-dot" data-slide-index="1" aria-label="Slide 2"></button>
-                            <button class="traceability-carousel-dot" data-slide-index="2" aria-label="Slide 3"></button>
+                            <button class="traceability-carousel-dot" data-slide-index="1"
+                                aria-label="Slide 2"></button>
+                            <button class="traceability-carousel-dot" data-slide-index="2"
+                                aria-label="Slide 3"></button>
                         </div>
                     </div>
                 </div>
@@ -364,19 +388,22 @@
                         </ul>
                     </div>
                     <div class="grid gap-4">
-                        <div class="bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-100 p-6 rounded-2xl text-center">
+                        <div
+                            class="bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-100 p-6 rounded-2xl text-center">
                             <div class="text-5xl font-mono font-bold text-sky-600 mb-2"
                                 data-key="traceability_kpi_1_value">84%</div>
                             <div class="text-sm text-slate-500 uppercase tracking-wide"
                                 data-key="traceability_kpi_1_label">Detection Accuracy Rate</div>
                         </div>
-                        <div class="bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-100 p-6 rounded-2xl text-center">
+                        <div
+                            class="bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-100 p-6 rounded-2xl text-center">
                             <div class="text-5xl font-mono font-bold text-sky-600 mb-2"
                                 data-key="traceability_kpi_2_value">75%</div>
                             <div class="text-sm text-slate-500 uppercase tracking-wide"
                                 data-key="traceability_kpi_2_label">Cross-Regional Recall Rate</div>
                         </div>
-                        <div class="bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-100 p-6 rounded-2xl text-center">
+                        <div
+                            class="bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-100 p-6 rounded-2xl text-center">
                             <div class="text-5xl font-mono font-bold text-sky-600 mb-2"
                                 data-key="traceability_kpi_3_value">&lt; 1s</div>
                             <div class="text-sm text-slate-500 uppercase tracking-wide"
@@ -446,6 +473,22 @@
                                 </div>
                             </object>
                         </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mt-8">
+                <div class="visitor-map-inline">
+                    <div class="text-center mb-2">
+                        <h3 class="text-xs font-medium text-slate-500" data-key="traceability_visitors_title">
+                            Global Visitor Distribution</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5" data-key="traceability_visitors_desc">Real-time
+                            access footprint of
+                            this page</p>
+                    </div>
+                    <div class="px-1">
+                        <script type="text/javascript" id="mapmyvisitors" async
+                            src="https://mapmyvisitors.com/map.js?d=t9xc58aQkSfUF-Y1zIyNJ_6Vdt3q8rLnyvYpq-EpmTc&cl=ffffff&w=a"></script>
                     </div>
                 </div>
             </section>
