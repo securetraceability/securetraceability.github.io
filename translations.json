@@ -2,7 +2,8 @@
     "en": {
         "common": {
             "diagram_not_available": "Diagram not available",
-            "technical_solution": "Technical Solution"
+            "technical_solution": "Technical Solution",
+            "nav_contact": "Contact: z.anonymous.l123@gmail.com"
         },
         "traceability": {
             "traceability_superiority_title": "Cryptocurrency Network-Layer Monitoring and Traceability System",
@@ -47,7 +48,8 @@
     "zh": {
         "common": {
             "diagram_not_available": "图表不可用",
-            "technical_solution": "技术方案"
+            "technical_solution": "技术方案",
+            "nav_contact": "联系方式: z.anonymous.l123@gmail.com"
         },
         "traceability": {
             "traceability_superiority_title": "加密数字货币网络层监管与溯源系统",
